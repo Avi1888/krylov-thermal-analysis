@@ -151,6 +151,71 @@ The two experimental paths remain distinct:
   existing FVM, CG, PCG, and Markov-based experiments. Its simulated
   temperatures are not measured Ryzen temperatures.
 
+## SVM thermal-category classification and illustrative FVM integration
+
+`src/svm_thermal_classifier.py` provides a separate scikit-learn SVC path.
+For each 100-frame telemetry window it extracts the mean and population
+standard deviation of each of the 158 anonymous channels (316 features total).
+Non-finite values become missing values and are imputed by a median imputer
+inside a single `SimpleImputer` → `StandardScaler` → RBF `SVC` pipeline. The
+pipeline uses balanced class weights. No undocumented channel names, units or
+physical interpretations are assigned.
+
+The supervised target is the mean of each corresponding measured thermal map,
+in Celsius, divided into relative Low/Medium/High categories using empirical
+one-third and two-third quantiles. This is a relative classification target,
+not a processor operating mode or a fixed temperature threshold. The map
+temperatures are target labels only; they are not included in telemetry input
+features and are never passed to the thermal solver as heat sources.
+
+The input windows are consecutive sliding windows of 100 telemetry frames,
+advancing by one frame and overlapping by 99 frames. A split with no shared
+raw telemetry frames needs 99 intervening stored windows. With only 100
+windows, no non-empty chronological train/test split can meet that condition.
+Accordingly, `run_svm` records the leakage-free holdout as unavailable. It
+fits a full-data model for the requested scenario-selection demonstration and
+saves training-fit/resubstitution metrics for diagnostics only; these are not
+generalization results. The stored pickle does not provide timestamps or
+channel semantics, so no further temporal or physical interpretation is made.
+
+The integration in `src/svm_fvm_integration.py` maps predicted categories to
+illustrative, uniform surface heat densities using a 60,000 W/m² reference
+and relative factors `{Low: 0.25, Medium: 0.60, High: 1.0}`. It reuses the
+existing FVM, `ThermalSolverAdapter`, and CG/PCG implementations (PCG by
+default). This mapping is a scenario-selection assumption, not calibrated
+Ryzen power. Its simulated temperatures are distinct from the measured Ryzen
+maps and do not claim to reproduce them. The integration demo uses full-data
+in-sample category predictions because the available windows cannot support a
+purged holdout.
+
+Run each experiment from the repository root:
+
+```bash
+python -m experiments.run_svm
+python -m experiments.run_integration --method pcg
+python -m experiments.run_integration --method cg
+python -m experiments.run_all
+```
+
+SVM labels, predictions, in-sample diagnostics, configuration and figures are
+saved below `results/real_dataset_svm/`. The explicitly illustrative solver
+simulation, its configuration, per-step diagnostics and figures are saved
+below `results/svm_fvm_illustrative/`. `run_all` reuses already-saved measured
+map and synthetic numerical outputs by default, reports those reuse decisions,
+and always executes SVM fitting and the SVM-to-FVM integration. Pass
+`--force-numerical` to regenerate the existing measured and synthetic
+experiments as well.
+
+Key SVM outputs are `tables/thermal_category_labels.csv`,
+`tables/svm_predictions.csv`, `tables/classification_metrics.csv`, and the
+four figures `confusion_matrix_in_sample.png`,
+`classification_metrics_in_sample.png`,
+`thermal_category_distribution.png`, and
+`actual_vs_predicted_categories_in_sample.png`. Key integration outputs are
+`tables/svm_fvm_integration_results.csv`,
+`figures/svm_selected_illustrative_fvm_temperature.png`, and
+`figures/svm_selected_illustrative_fvm_temperature_trend.png`.
+
 ## Installation and verification
 
 Use Python 3.10 or newer from the repository root:
