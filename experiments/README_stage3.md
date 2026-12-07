@@ -83,15 +83,26 @@ python -m experiments.run_workload_sequence --metric-index INDEX --assume-chrono
 ```
 
 Relative chronology is established by the stride-one overlap between adjacent
-input windows. However, the 158 feature names and units remain unavailable, so
-the command's selected column cannot currently be assigned a physical meaning
-or treated as a named workload, power, frequency, or utilization measure. The
-legacy chronology flag acknowledges the verified relative order; it does not
-validate the selected feature.
+input windows. The dataset maintainer's upstream notes now publish the ordered
+158-channel names, but this legacy command treats the requested index literally
+and does not load that manifest or verify the acquisition-specific units. Its
+output therefore remains exploratory and must not be treated as a named
+workload-state model. The legacy chronology flag acknowledges the verified
+relative order; it does not validate the selected feature.
 
 The measured thermal-map analysis uses the actual Celsius-valued output maps
 and does not use telemetry columns or drive the FVM. See the root README section
 **Ryzen 7 4800U Measured Thermal-Map Analysis** for its command and outputs.
+
+The named telemetry analysis is a separate real-data description. Run
+`python -m experiments.run_ryzen_telemetry_analysis` from the repository root;
+it validates and reconstructs the 158 named telemetry channels, writes per-
+channel statistics and a relative timeline, and saves telemetry plots under
+`results/ryzen_telemetry/`. The nominal relative time uses the documented
+60 Hz acquisition rate without inventing absolute timestamps. This workflow
+does not use power telemetry as an FVM source and does not run or validate the
+FVM against measured maps. See the root README and
+`docs/REAL_DATA_STATUS_AND_PRESENTATION_GUIDE.md` for interpretation limits.
 
 ## Outputs
 

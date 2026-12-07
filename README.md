@@ -74,14 +74,17 @@ calibrated.
 
 `data/raw/CPU_R7_4800U.pkl` is the supplied dataset. Its arrays have input shape
 `(100, 100, 158)` and output shape `(100, 223, 280)`. The input metric names
-and metric-to-meaning mapping are unavailable. Adjacent input windows overlap
-by 99 telemetry frames, establishing relative stored order across 199 unique
-frames, but no absolute timestamps or sampling interval are available. Code
-must not infer utilization, power, or frequency from an unidentified metric
-index. Dataset output maps are measured temperatures in Celsius, not power
-maps; comparing their spatial distributions quantitatively with the thermal
-model requires physical map registration and compatible measurement
-conditions.
+and metric-to-meaning mapping are not embedded in the pickle. The dataset
+maintainer's current [input-column and acquisition notes](https://github.com/sheldonucr/commercial_thermal_map_dataset/blob/main/DATASET_NOTES.md)
+provide the ordered 158-channel mapping, nominal 60 Hz capture rate, and
+50 µm/pixel thermal-image resolution. AMD uProf documentation identifies its
+power values as estimated average power in watts; these are telemetry values,
+not a spatial die-power map. Adjacent input windows overlap by 99 telemetry
+frames, establishing relative stored order across 199 unique frames. The
+absolute start time and any residual metric-to-camera timing offset are not
+available. Dataset output maps are measured temperatures in Celsius, not
+power maps; quantitative comparison with the thermal model still requires a
+verified die-domain registration and compatible boundary conditions.
 Synthetic workloads and heat intensities are not measured Ryzen 7 4800U
 behavior or calibrated processor power.
 The dataset source documentation and research paper are available from the
@@ -95,10 +98,12 @@ python -m experiments.inspect_dataset
 ```
 
 The legacy workload-sequence script can be run with an explicitly selected
-numeric column, but its column meaning and units are unavailable. Treat any
-result as exploratory and do not label it as measured power, utilization, or a
-named workload. The measured thermal-map analysis below does not use telemetry
-columns. The script still requires `--assume-chronological-sample-order` as an
+numeric column. Although the upstream notes identify the channels, this runner
+does not resolve the selected index through that manifest or validate the
+field's acquisition units. Treat its output as exploratory and do not label it
+as a named workload. The measured thermal-map
+analysis below does not use telemetry columns. The script still requires
+`--assume-chronological-sample-order` as an
 explicit acknowledgement of the relative order established by overlapping
 windows; that flag does not validate the selected feature's meaning.
 
@@ -151,6 +156,42 @@ The two experimental paths remain distinct:
   existing FVM, CG, PCG, and Markov-based experiments. Its simulated
   temperatures are not measured Ryzen temperatures.
 
+## Ryzen telemetry analysis
+
+The ordered channel names are recorded in
+[`data/metadata/CPU_R7_4800U_channels.json`](data/metadata/CPU_R7_4800U_channels.json),
+attributed to the dataset maintainer's public notes. The manifest records
+unit-status qualifications: effective frequency is documented in MHz,
+P-state and PMU counter units/encodings are not supplied for this acquisition,
+package/core power is uProf-estimated telemetry in W, and socket temperature
+is documented in °C with a Tctl reference. The pickle does not record its
+uProf version or collection settings.
+
+`src/ryzen_telemetry.py` validates the `(100, 100, 158)` telemetry tensor,
+extracts documented channel groups, and reconstructs the 199 unique frames
+from the stride-one windows after verifying their overlap. The reproducible
+analysis writes channel statistics, named unique-frame data, documented
+map/window relative pairing, and telemetry plots:
+
+```bash
+python -m experiments.run_ryzen_telemetry_analysis
+```
+
+Outputs are written to the separate `results/ryzen_telemetry/` directory. The
+script refuses to overwrite an existing directory; reruns should specify a
+new path with `--output-dir`. Relative plot time is
+`frame_index / 60` seconds from frame zero, using the dataset notes' nominal
+60 Hz rate; it is not absolute timestamp data, and the notes mention a
+possible small metric-to-camera offset. Thermal-map pairing follows the
+published window-endpoint description. The nominal 50 µm/pixel camera pitch
+does not define exact die registration.
+
+The real telemetry analysis is descriptive. Package/core power remains a
+telemetry covariate and is not converted to spatial heat flux or connected to
+the FVM. Measured temperature maps are not FVM sources. The measured-map,
+telemetry, SVM-category, and illustrative numerical FVM paths remain separate;
+no calibrated Ryzen FVM prediction is claimed.
+
 ## SVM thermal-category classification and illustrative FVM integration
 
 `src/svm_thermal_classifier.py` provides a separate scikit-learn SVC path.
@@ -169,14 +210,18 @@ temperatures are target labels only; they are not included in telemetry input
 features and are never passed to the thermal solver as heat sources.
 
 The input windows are consecutive sliding windows of 100 telemetry frames,
-advancing by one frame and overlapping by 99 frames. A split with no shared
+advancing by one frame and overlapping by 99 frames. The dataset notes
+describe synchronized 60 Hz metric and thermal capture, with a possible small
+systematic timing offset. A split with no shared
 raw telemetry frames needs 99 intervening stored windows. With only 100
 windows, no non-empty chronological train/test split can meet that condition.
 Accordingly, `run_svm` records the leakage-free holdout as unavailable. It
 fits a full-data model for the requested scenario-selection demonstration and
 saves training-fit/resubstitution metrics for diagnostics only; these are not
-generalization results. The stored pickle does not provide timestamps or
-channel semantics, so no further temporal or physical interpretation is made.
+generalization results. The pickle itself contains no timestamps or channel
+manifest; the upstream notes supply some acquisition and feature metadata, but
+the SVM continues to treat telemetry columns anonymously and does not establish
+a calibrated thermal source or physical generalization.
 
 The integration in `src/svm_fvm_integration.py` maps predicted categories to
 illustrative, uniform surface heat densities using a 60,000 W/m² reference
