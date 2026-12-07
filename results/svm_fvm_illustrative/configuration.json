@@ -1,0 +1,53 @@
+{
+  "dataset": "data/raw/CPU_R7_4800U.pkl",
+  "seed": 2026,
+  "classifier": "median imputation + StandardScaler + RBF SVC(class_weight=balanced)",
+  "feature_definition": "per-channel telemetry mean followed by population standard deviation",
+  "prediction_scope": "full-data training fit; in-sample and not a generalization evaluation",
+  "target_thresholds_c": [
+    46.14396715720138,
+    46.82467327276764
+  ],
+  "fvm_solver": "pcg",
+  "solver_steps": 100,
+  "grid_shape_rows_cols": [
+    31,
+    31
+  ],
+  "die_dimensions_m": [
+    0.01,
+    0.01
+  ],
+  "initial_temperature_k": 300.0,
+  "material": {
+    "density_kg_m3": 2330.0,
+    "specific_heat_j_kg_k": 700.0,
+    "conductivity_w_m_k": 130.0
+  },
+  "die_thickness_m": 0.0005,
+  "time_step_s": 0.0001,
+  "effective_vertical_cooling_w_m2_k": 10000.0,
+  "sink_temperature_k": 300.0,
+  "simulation_duration_s": 0.01,
+  "heat_scenario_mapping": {
+    "type": "illustrative uniform surface heat density; not Ryzen-calibrated",
+    "reference_power_density_w_m2": 60000.0,
+    "relative_levels": {
+      "Low": 0.25,
+      "Medium": 0.6,
+      "High": 1.0
+    },
+    "resulting_levels_w_m2": {
+      "Low": 15000.0,
+      "Medium": 36000.0,
+      "High": 60000.0
+    }
+  },
+  "measured_temperature_maps_used_as_heat_source": false,
+  "fvm_outputs_are_measured_ryzen_temperatures": false,
+  "solver_tolerance": 1e-08,
+  "solver_max_iterations": 10000,
+  "warm_start": true,
+  "jacobi_preconditioner_reuse": true,
+  "converged_solver_steps": 100
+}

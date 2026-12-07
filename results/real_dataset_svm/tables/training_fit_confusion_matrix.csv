@@ -1,0 +1,4 @@
+actual_class,predicted_Low,predicted_Medium,predicted_High
+Low,26,5,3
+Medium,1,26,6
+High,0,0,33

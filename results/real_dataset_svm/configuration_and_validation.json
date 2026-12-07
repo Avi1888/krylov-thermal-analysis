@@ -1,0 +1,38 @@
+{
+  "dataset": "data/raw/CPU_R7_4800U.pkl",
+  "input_shape": [
+    100,
+    100,
+    158
+  ],
+  "output_shape": [
+    100,
+    223,
+    280
+  ],
+  "sample_count": 100,
+  "feature_count": 316,
+  "feature_definition": "per-channel temporal mean followed by population standard deviation",
+  "feature_names_and_units": "unavailable; channels retained as anonymous numeric columns",
+  "nonfinite_policy": "convert to NaN; fit median imputer inside SVC pipeline",
+  "target": "mean measured thermal-map temperature in Celsius, categorized by empirical tertiles",
+  "thresholds_c": [
+    46.14396715720138,
+    46.82467327276764
+  ],
+  "class_counts": {
+    "Low": 34,
+    "Medium": 33,
+    "High": 33
+  },
+  "seed": 2026,
+  "model": "StandardScaler + RBF SVC, class_weight=balanced",
+  "requested_test_fraction": 0.2,
+  "purged_window_gap": 99,
+  "chronological_holdout_status": "unavailable",
+  "chronological_holdout_reason": "A chronological split with 99 purged windows is impossible for 100 samples at test_fraction=0.2; no independent non-empty train/test sets remain.",
+  "train_samples": 0,
+  "test_samples": 0,
+  "full_data_fit_samples": 100,
+  "in_sample_diagnostics_are_generalization_metrics": false
+}

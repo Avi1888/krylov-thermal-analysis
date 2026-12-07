@@ -1,0 +1,96 @@
+{
+  "dataset_path": "C:\\Users\\MGAVAN\\.codex\\worktrees\\member1-fvm-stage1\\MFC_Group_project\\data\\raw\\CPU_R7_4800U.pkl",
+  "dataset_shapes": {
+    "input": [
+      100,
+      100,
+      158
+    ],
+    "output": [
+      100,
+      223,
+      280
+    ]
+  },
+  "channel_manifest_path": "C:\\Users\\MGAVAN\\.codex\\worktrees\\member1-fvm-stage1\\MFC_Group_project\\data\\metadata\\CPU_R7_4800U_channels.json",
+  "manifest_source": {
+    "title": "Dataset Notes, Acquisition Details, and Input Column Reference",
+    "url": "https://github.com/sheldonucr/commercial_thermal_map_dataset/blob/main/DATASET_NOTES.md",
+    "last_updated": "2026-11-28",
+    "notes": "The public dataset maintainer notes provide the ordered input names. The pickle itself contains only input and output arrays."
+  },
+  "unique_telemetry_frame_count": 199,
+  "overlap_verified_exactly": true,
+  "window_stride_frames": 1,
+  "nominal_sampling_frequency_hz": 60.0,
+  "frequency_status": "Documented nominal acquisition rate; absolute timestamps are absent and a small systematic metric-to-camera timing offset may exist, with no numeric offset supplied.",
+  "absolute_timestamps_available": false,
+  "relative_time_method": "frame_index / nominal_sampling_frequency_hz, starting at zero",
+  "map_pairing_status": "Dataset documentation describes each thermal frame paired with its nearest valid telemetry sample; time-series windows are histories ending at the paired map time.",
+  "map_pixel_pitch_status": "Documented nominal pixel pitch. Images are cropped to the processor region; this does not establish exact die boundaries, origin, or orientation.",
+  "unit_source_notes": [
+    {
+      "indices": [
+        0,
+        15
+      ],
+      "quantity": "Thread core effective frequency",
+      "unit": "MHz",
+      "status": "AMD uProf documentation defines effective frequency in MHz. The pickle does not identify the uProf version or collection settings for this acquisition."
+    },
+    {
+      "indices": [
+        16,
+        31
+      ],
+      "quantity": "Thread P-state",
+      "unit": null,
+      "status": "Categorical processor state; no physical unit. The encoding/configuration for this exact acquisition is not included in the pickle."
+    },
+    {
+      "indices": [
+        32,
+        40
+      ],
+      "quantity": "Socket package and per-core power",
+      "unit": "W",
+      "status": "AMD uProf documentation describes power as estimated average consumption over the sampling period, in watts. These are telemetry estimates, not calorimetric measurements or spatial die-power maps. Exact acquisition version/settings are not recorded in the pickle."
+    },
+    {
+      "indices": [
+        41,
+        41
+      ],
+      "quantity": "Socket temperature",
+      "unit": "degree_Celsius",
+      "status": "AMD uProf documentation describes package temperature as an average over the sampling period referenced to Tctl. The exact acquisition version/settings are not recorded in the pickle."
+    },
+    {
+      "indices": [
+        42,
+        157
+      ],
+      "quantity": "Sampled PMU event counters",
+      "unit": null,
+      "status": "Dataset notes identify these as sampled PMU event counts. Event names are listed below; counter scaling, aggregation interval, and multiplexing details are not supplied for this pickle."
+    }
+  ],
+  "output_uses_real_dataset_only": true,
+  "power_telemetry_used_as_fvm_source": false,
+  "measured_temperature_maps_used_as_fvm_source": false,
+  "fvm_simulation_run": false,
+  "outputs": [
+    "channel_summary.csv",
+    "unique_telemetry_frames.csv",
+    "thermal_map_pairing_timeline.csv",
+    "package_and_core_power_telemetry.png",
+    "effective_frequency_telemetry.png",
+    "socket_temperature_telemetry.png"
+  ],
+  "limitations": [
+    "Nominal relative times are not measured absolute timestamps.",
+    "The exact acquisition software version/settings and exact sampling interval are not in the pickle.",
+    "Telemetry power values are not spatial heat-source maps and are not connected to the FVM.",
+    "Thermal-map pixel pitch does not provide exact die registration."
+  ]
+}
